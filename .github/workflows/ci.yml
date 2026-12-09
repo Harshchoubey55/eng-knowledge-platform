@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: ekp
+          POSTGRES_PASSWORD: ekp
+          POSTGRES_DB: ekp_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ekp" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway credentials for the CI service container only.
+      EKP_TEST_DATABASE_URL: postgresql+psycopg://ekp:ekp@localhost:5432/ekp_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv venv && uv pip install -e ".[dev]"
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: var/models
+          key: minilm-onnx-913d7300
+      - name: Download embedding model (checksum-verified)
+        run: uv run python -c "from ekp.config import Settings; from ekp.embedding.embedders import ensure_minilm; ensure_minilm(Settings().model_dir)"
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: Ontology validation
+        run: uv run ekp ontology-validate
+      - name: Evaluation gate (fails on regression against eval/baselines)
+        run: uv run ekp eval all
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports
+          path: eval/reports/
