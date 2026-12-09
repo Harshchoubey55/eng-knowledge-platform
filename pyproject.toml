@@ -1,0 +1,73 @@
+[project]
+name = "eng-knowledge-platform"
+version = "0.1.0"
+description = "Enterprise RAG and agentic AI platform: ingestion, hybrid retrieval, grounded answers, LangGraph workflows with MCP tools, and an evaluation + security suite."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.4",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "numpy>=1.26",
+    "pypdf>=4.0",
+    "python-docx>=1.1",
+    "onnxruntime>=1.18",
+    "tokenizers>=0.19",
+    "httpx>=0.27",
+    "langgraph>=1.0",
+    "langgraph-checkpoint-sqlite>=3.0",  # durable agent runs (approval pauses survive restarts)
+    "aiosqlite>=0.20",
+    "mcp>=2.0",
+    "rdflib>=7.0",
+    "pyshacl>=0.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1", "pgvector>=0.3", "psycopg-pool>=3.2", "langgraph-checkpoint-postgres>=3.0"]
+anthropic = ["anthropic>=2.0"]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "fpdf2>=2.7",
+    "psycopg[binary]>=3.1",
+    "pgvector>=0.3",
+    "psycopg-pool>=3.2",
+    "langgraph-checkpoint-postgres>=3.0",
+    "anthropic>=2.0",
+]
+
+[project.scripts]
+ekp = "ekp.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ekp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+markers = ["postgres: needs a PostgreSQL+pgvector database (EKP_TEST_DATABASE_URL)", "model: needs the MiniLM ONNX model"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/build_corpus.py" = ["E501"]  # document text
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
