@@ -1,0 +1,32 @@
+# docker compose up --build    (needs a .env file: cp .env.example .env, then set the values)
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ekp
+      POSTGRES_DB: ekp
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ekp -d ekp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      EKP_DATABASE_URL: postgresql+psycopg://ekp:${POSTGRES_PASSWORD}@db:5432/ekp
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - vardata:/app/var
+
+volumes:
+  pgdata:
+  vardata:
