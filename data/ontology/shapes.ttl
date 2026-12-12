@@ -1,0 +1,56 @@
+@prefix tri:  <https://example.org/triage#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# SHACL constraints that every ontology entry must satisfy before it is merged.
+# Run with:  ekp ontology-validate
+# These encode the review checklist domain experts asked for, so a new
+# component cannot be added without an owner, a subsystem, and enough
+# vocabulary for the classifier to find it.
+
+tri:ComponentShape a sh:NodeShape ;
+    sh:targetClass tri:Component ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "Component needs exactly one rdfs:label." ] ;
+    sh:property [
+        sh:path tri:partOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tri:Subsystem ;
+        sh:message "Component must belong to exactly one Subsystem." ] ;
+    sh:property [
+        sh:path tri:ownedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tri:Team ;
+        sh:message "Component must have exactly one owning Team." ] ;
+    sh:property [
+        sh:path tri:hasDriver ; sh:minCount 1 ; sh:class tri:Driver ;
+        sh:message "Component must list at least one Driver." ] ;
+    sh:property [
+        sh:path tri:signaturePrefix ; sh:minCount 1 ; sh:pattern "^[A-Z]+_$" ;
+        sh:message "Signature prefixes are upper-case and end with '_' (e.g. ISP_)." ] ;
+    sh:property [
+        sh:path tri:signature ; sh:pattern "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$" ;
+        sh:message "Exact signatures are upper-case identifiers like BOOT_DDR_TRAIN." ] ;
+    sh:property [
+        sh:path tri:holderPrefix ; sh:pattern "^[a-z][a-z0-9]*_$" ;
+        sh:message "Holder prefixes are lower-case and end with '_' (e.g. mdm_)." ] ;
+    sh:property [
+        sh:path skos:altLabel ; sh:minCount 3 ; sh:pattern "^[a-z0-9 ._\\-]+$" ;
+        sh:message "Component needs at least 3 lower-case aliases for classification." ] ;
+    sh:property [
+        sh:path tri:dependsOn ; sh:class tri:Component ;
+        sh:message "dependsOn must point at another Component." ] .
+
+tri:TeamShape a sh:NodeShape ;
+    sh:targetClass tri:Team ;
+    sh:property [
+        sh:path tri:channel ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^#[a-z0-9-]+$" ;
+        sh:message "Team needs exactly one #channel." ] .
+
+tri:FailureModeShape a sh:NodeShape ;
+    sh:targetClass tri:FailureMode ;
+    sh:property [
+        sh:path tri:baseSeverity ; sh:minCount 1 ; sh:maxCount 1 ; sh:class tri:Severity ;
+        sh:message "Failure mode needs exactly one base severity." ] ;
+    sh:property [
+        sh:path tri:keyword ; sh:minCount 2 ;
+        sh:message "Failure mode needs at least 2 keywords." ] .

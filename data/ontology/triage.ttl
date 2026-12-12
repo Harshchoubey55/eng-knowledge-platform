@@ -1,0 +1,288 @@
+@prefix tri:  <https://example.org/triage#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# Silicon triage ontology
+#
+# Holds the *stable, structural* facts the triage agent reasons over:
+# what components exist, which subsystem they belong to, who owns them,
+# how they depend on each other, and the controlled vocabulary for failure
+# modes. Anything narrative or version-specific (known issues, workarounds,
+# debug steps) lives in the RAG knowledge base instead. See
+# docs/decisions/knowledge-placement.md for the reasoning behind each choice.
+#
+# The platform ("Aurora") and every name here are fictional.
+# ---------------------------------------------------------------------------
+
+<https://example.org/triage> a owl:Ontology ;
+    rdfs:label "Silicon bug-triage ontology" ;
+    owl:versionInfo "1.3.0" .
+
+# ----- Classes --------------------------------------------------------------
+
+tri:Subsystem    a owl:Class ; rdfs:label "Subsystem" .
+tri:Component    a owl:Class ; rdfs:label "Component" .
+tri:Driver       a owl:Class ; rdfs:label "Driver" .
+tri:Team         a owl:Class ; rdfs:label "Team" .
+tri:Platform     a owl:Class ; rdfs:label "Platform" .
+tri:FailureMode  a owl:Class ; rdfs:label "Failure mode" .
+tri:Severity     a owl:Class ; rdfs:label "Severity" .
+
+# ----- Object properties ----------------------------------------------------
+
+tri:partOf a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain tri:Component ; rdfs:range tri:Subsystem ;
+    rdfs:label "part of" .
+
+tri:ownedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain tri:Component ; rdfs:range tri:Team ;
+    rdfs:label "owned by" .
+
+tri:hasDriver a owl:ObjectProperty ;
+    rdfs:domain tri:Component ; rdfs:range tri:Driver ;
+    rdfs:label "has driver" .
+
+tri:dependsOn a owl:ObjectProperty ;
+    rdfs:domain tri:Component ; rdfs:range tri:Component ;
+    rdfs:label "depends on" ;
+    rdfs:comment "A failure in the object can surface as a symptom in the subject." .
+
+tri:escalatesTo a owl:ObjectProperty ;
+    rdfs:domain tri:Team ; rdfs:range tri:Team ;
+    rdfs:label "escalates to" .
+
+tri:supportedOn a owl:ObjectProperty ;
+    rdfs:domain tri:Component ; rdfs:range tri:Platform .
+
+tri:baseSeverity a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain tri:FailureMode ; rdfs:range tri:Severity .
+
+# ----- Datatype properties --------------------------------------------------
+
+tri:signaturePrefix a owl:DatatypeProperty ;
+    rdfs:domain tri:Component ; rdfs:range xsd:string ;
+    rdfs:comment "Prefix of crash/log signatures emitted by this component, e.g. ISP_." .
+
+tri:signature a owl:DatatypeProperty ;
+    rdfs:domain tri:Component ; rdfs:range xsd:string ;
+    rdfs:comment "An exact signature owned by this component. Overrides prefix rules, for signatures whose prefix names the stage that logged them rather than the component that failed (e.g. BOOT_DDR_TRAIN is logged by the bootloader but is a memory training failure)." .
+
+tri:holderPrefix a owl:DatatypeProperty ;
+    rdfs:domain tri:Component ; rdfs:range xsd:string ;
+    rdfs:comment "Prefix of a resource holder name (e.g. a wakelock holder) that makes this component the owner of a generic signature such as PWR_WAKELOCK_HELD. Source: KB-PWR-001 'Route by holder'." .
+
+tri:keyword a owl:DatatypeProperty ;
+    rdfs:domain tri:FailureMode ; rdfs:range xsd:string ;
+    rdfs:comment "Phrase that indicates this failure mode in a free-text report." .
+
+tri:channel a owl:DatatypeProperty ;
+    rdfs:domain tri:Team ; rdfs:range xsd:string .
+
+tri:rank a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain tri:Severity ; rdfs:range xsd:integer ;
+    rdfs:comment "1 is most severe." .
+
+# ----- Severities -----------------------------------------------------------
+
+tri:S1 a tri:Severity ; rdfs:label "S1" ; tri:rank 1 ;
+    skos:definition "Data loss, corruption, unrecoverable device, or security exposure." .
+tri:S2 a tri:Severity ; rdfs:label "S2" ; tri:rank 2 ;
+    skos:definition "Crash, hang or loss of a core function." .
+tri:S3 a tri:Severity ; rdfs:label "S3" ; tri:rank 3 ;
+    skos:definition "Degraded function, performance or power regression." .
+tri:S4 a tri:Severity ; rdfs:label "S4" ; tri:rank 4 ;
+    skos:definition "Cosmetic or minor issue with an easy workaround." .
+
+# ----- Failure modes (controlled vocabulary) --------------------------------
+
+tri:DataCorruption a tri:FailureMode ; rdfs:label "Data corruption" ;
+    tri:baseSeverity tri:S1 ;
+    tri:keyword "corrupt" , "corruption" , "garbled" , "bit flip" , "data loss" ,
+                "green blocks" , "uncorrectable" .
+
+tri:Crash a tri:FailureMode ; rdfs:label "Crash" ;
+    tri:baseSeverity tri:S2 ;
+    tri:keyword "crash" , "crashes" , "crashed" , "panic" , "segfault" , "fatal" ,
+                "subsystem restart" , "ssr" , "reboot" , "reboots" , "boot loop" .
+
+tri:Hang a tri:FailureMode ; rdfs:label "Hang" ;
+    tri:baseSeverity tri:S2 ;
+    tri:keyword "hang" , "hangs" , "freeze" , "freezes" , "frozen" , "stuck" ,
+                "unresponsive" , "watchdog" , "deadlock" .
+
+tri:LossOfFunction a tri:FailureMode ; rdfs:label "Loss of function" ;
+    tri:baseSeverity tri:S2 ;
+    tri:keyword "not detected" , "stopped working" , "black screen" , "no audio" ,
+                "no sound" , "records silence" , "no input" , "dead" .
+
+tri:ConnectivityLoss a tri:FailureMode ; rdfs:label "Connectivity loss" ;
+    tri:baseSeverity tri:S3 ;
+    tri:keyword "disconnect" , "disconnects" , "drops" , "dropped" , "call drop" ,
+                "cannot connect" , "fails to pair" , "pairing fails" , "no signal" .
+
+tri:PerformanceRegression a tri:FailureMode ; rdfs:label "Performance regression" ;
+    tri:baseSeverity tri:S3 ;
+    tri:keyword "slow" , "slower" , "fps drop" , "stutter" , "stutters" , "lag" ,
+                "latency" , "jank" , "regression" , "accuracy drop" .
+
+tri:PowerDrain a tri:FailureMode ; rdfs:label "Power drain" ;
+    tri:baseSeverity tri:S3 ;
+    tri:keyword "drain" , "draining" , "battery life" , "current draw" ,
+                "wakelock" , "does not suspend" , "not charging" , "charges slowly" .
+
+tri:Overheating a tri:FailureMode ; rdfs:label "Overheating" ;
+    tri:baseSeverity tri:S2 ;
+    tri:keyword "overheat" , "overheating" , "too hot" , "thermal shutdown" ,
+                "throttling" , "throttles" .
+
+tri:Cosmetic a tri:FailureMode ; rdfs:label "Cosmetic" ;
+    tri:baseSeverity tri:S4 ;
+    tri:keyword "cosmetic" , "typo" , "misaligned" , "wrong icon" , "flicker" , "flickers" .
+
+# ----- Platforms ------------------------------------------------------------
+
+tri:AuroraA7 a tri:Platform ; rdfs:label "Aurora A7" ; skos:altLabel "a7" .
+tri:AuroraA5 a tri:Platform ; rdfs:label "Aurora A5" ; skos:altLabel "a5" .
+tri:AuroraX2 a tri:Platform ; rdfs:label "Aurora X2" ; skos:altLabel "x2" .
+
+# ----- Subsystems -----------------------------------------------------------
+
+tri:Multimedia   a tri:Subsystem ; rdfs:label "Multimedia" .
+tri:Compute      a tri:Subsystem ; rdfs:label "Compute" .
+tri:Connectivity a tri:Subsystem ; rdfs:label "Connectivity" .
+tri:Platform_    a tri:Subsystem ; rdfs:label "Platform" .
+
+# ----- Teams ----------------------------------------------------------------
+
+tri:MultimediaLeads   a tri:Team ; rdfs:label "multimedia-leads"   ; tri:channel "#mm-leads" .
+tri:ComputeLeads      a tri:Team ; rdfs:label "compute-leads"      ; tri:channel "#compute-leads" .
+tri:ConnectivityLeads a tri:Team ; rdfs:label "connectivity-leads" ; tri:channel "#conn-leads" .
+tri:PlatformLeads     a tri:Team ; rdfs:label "platform-leads"     ; tri:channel "#platform-leads" .
+
+tri:TeamCamera   a tri:Team ; rdfs:label "team-camera"     ; tri:channel "#camera-triage"   ; tri:escalatesTo tri:MultimediaLeads .
+tri:TeamVideo    a tri:Team ; rdfs:label "team-video"      ; tri:channel "#video-triage"    ; tri:escalatesTo tri:MultimediaLeads .
+tri:TeamDisplay  a tri:Team ; rdfs:label "team-display"    ; tri:channel "#display-triage"  ; tri:escalatesTo tri:MultimediaLeads .
+tri:TeamAudio    a tri:Team ; rdfs:label "team-audio"      ; tri:channel "#audio-triage"    ; tri:escalatesTo tri:MultimediaLeads .
+tri:TeamGraphics a tri:Team ; rdfs:label "team-graphics"   ; tri:channel "#gfx-triage"      ; tri:escalatesTo tri:ComputeLeads .
+tri:TeamML       a tri:Team ; rdfs:label "team-ml-runtime" ; tri:channel "#npu-triage"      ; tri:escalatesTo tri:ComputeLeads .
+tri:TeamModem    a tri:Team ; rdfs:label "team-modem"      ; tri:channel "#modem-triage"    ; tri:escalatesTo tri:ConnectivityLeads .
+tri:TeamWLAN     a tri:Team ; rdfs:label "team-wlan"       ; tri:channel "#wlan-triage"     ; tri:escalatesTo tri:ConnectivityLeads .
+tri:TeamBT       a tri:Team ; rdfs:label "team-bt"         ; tri:channel "#bt-triage"       ; tri:escalatesTo tri:ConnectivityLeads .
+tri:TeamPower    a tri:Team ; rdfs:label "team-power"      ; tri:channel "#power-triage"    ; tri:escalatesTo tri:PlatformLeads .
+tri:TeamThermal  a tri:Team ; rdfs:label "team-thermal"    ; tri:channel "#thermal-triage"  ; tri:escalatesTo tri:PlatformLeads .
+tri:TeamBoot     a tri:Team ; rdfs:label "team-boot"       ; tri:channel "#boot-triage"     ; tri:escalatesTo tri:PlatformLeads .
+tri:TeamMemory   a tri:Team ; rdfs:label "team-memory"     ; tri:channel "#memory-triage"   ; tri:escalatesTo tri:PlatformLeads .
+tri:TeamUSB      a tri:Team ; rdfs:label "team-usb"        ; tri:channel "#usb-triage"      ; tri:escalatesTo tri:PlatformLeads .
+
+# ----- Drivers --------------------------------------------------------------
+
+tri:cam_isp     a tri:Driver ; rdfs:label "cam_isp" .
+tri:vidc        a tri:Driver ; rdfs:label "vidc" .
+tri:dpu_drm     a tri:Driver ; rdfs:label "dpu_drm" .
+tri:adsp_audio  a tri:Driver ; rdfs:label "adsp_audio" .
+tri:gfx_kmd     a tri:Driver ; rdfs:label "gfx_kmd" .
+tri:npu_rt      a tri:Driver ; rdfs:label "npu_rt" .
+tri:mdm_ctl     a tri:Driver ; rdfs:label "mdm_ctl" .
+tri:wlan_drv    a tri:Driver ; rdfs:label "wlan_drv" .
+tri:bt_hci      a tri:Driver ; rdfs:label "bt_hci" .
+tri:pmic_core   a tri:Driver ; rdfs:label "pmic_core" .
+tri:thermal_mgr a tri:Driver ; rdfs:label "thermal_mgr" .
+tri:bootldr     a tri:Driver ; rdfs:label "bootldr" .
+tri:ddr_ctl     a tri:Driver ; rdfs:label "ddr_ctl" .
+tri:usb_dwc     a tri:Driver ; rdfs:label "usb_dwc" .
+
+# ----- Components -----------------------------------------------------------
+
+tri:CameraISP a tri:Component ; rdfs:label "Camera ISP" ;
+    tri:partOf tri:Multimedia ; tri:ownedBy tri:TeamCamera ; tri:hasDriver tri:cam_isp ;
+    tri:dependsOn tri:DDR ;
+    tri:signaturePrefix "ISP_" , "CAM_" ;
+    skos:altLabel "camera" , "isp" , "image signal processor" , "image sensor" ,
+                  "viewfinder" , "camera preview" , "photo" , "hdr capture" , "cam_isp" .
+
+tri:VideoCodec a tri:Component ; rdfs:label "Video Codec" ;
+    tri:partOf tri:Multimedia ; tri:ownedBy tri:TeamVideo ; tri:hasDriver tri:vidc ;
+    tri:dependsOn tri:DDR ;
+    tri:signaturePrefix "VDEC_" , "VENC_" ;
+    skos:altLabel "video" , "decoder" , "encoder" , "codec" , "hevc" , "av1" , "h.264" ,
+                  "playback" , "video recording" , "vidc" .
+
+tri:Display a tri:Component ; rdfs:label "Display Engine" ;
+    tri:partOf tri:Multimedia ; tri:ownedBy tri:TeamDisplay ; tri:hasDriver tri:dpu_drm ;
+    tri:dependsOn tri:GPU ;
+    tri:signaturePrefix "DPU_" , "DSI_" ;
+    skos:altLabel "display" , "screen" , "panel" , "refresh rate" , "120hz" , "vrr" ,
+                  "hdmi" , "brightness" , "dpu" , "dpu_drm" .
+
+tri:AudioDSP a tri:Component ; rdfs:label "Audio DSP" ;
+    tri:partOf tri:Multimedia ; tri:ownedBy tri:TeamAudio ; tri:hasDriver tri:adsp_audio ;
+    tri:signaturePrefix "ADSP_" , "AUD_" ;
+    skos:altLabel "audio" , "speaker" , "microphone" , "mic" , "headphone" , "sound" ,
+                  "crackling" , "adsp" , "adsp_audio" .
+
+tri:GPU a tri:Component ; rdfs:label "GPU" ;
+    tri:partOf tri:Compute ; tri:ownedBy tri:TeamGraphics ; tri:hasDriver tri:gfx_kmd ;
+    tri:dependsOn tri:DDR ;
+    tri:signaturePrefix "GFX_" ;
+    skos:altLabel "gpu" , "graphics" , "vulkan" , "opengl" , "shader" , "rendering" ,
+                  "game" , "gfx_kmd" .
+
+tri:NPU a tri:Component ; rdfs:label "Neural Processing Unit" ;
+    tri:partOf tri:Compute ; tri:ownedBy tri:TeamML ; tri:hasDriver tri:npu_rt ;
+    tri:dependsOn tri:DDR ;
+    tri:signaturePrefix "NPU_" ;
+    skos:altLabel "npu" , "neural" , "inference" , "ai accelerator" , "quantized" , "int8" ,
+                  "tflite" , "onnx" , "npu_rt" .
+
+tri:Modem a tri:Component ; rdfs:label "Cellular Modem" ;
+    tri:partOf tri:Connectivity ; tri:ownedBy tri:TeamModem ; tri:hasDriver tri:mdm_ctl ;
+    tri:signaturePrefix "MDM_" , "RIL_" ;
+    tri:holderPrefix "mdm_" ;
+    skos:altLabel "modem" , "cellular" , "lte" , "5g" , "nr" , "sim" , "baseband" ,
+                  "handover" , "voice call" , "airplane mode" , "mdm_ctl" .
+
+tri:WLAN a tri:Component ; rdfs:label "Wi-Fi" ;
+    tri:partOf tri:Connectivity ; tri:ownedBy tri:TeamWLAN ; tri:hasDriver tri:wlan_drv ;
+    tri:signaturePrefix "WLAN_" ;
+    tri:holderPrefix "wlan_" ;
+    skos:altLabel "wifi" , "wi-fi" , "wlan" , "access point" , "ssid" , "hotspot" ,
+                  "dfs" , "roaming" , "wlan_drv" .
+
+tri:Bluetooth a tri:Component ; rdfs:label "Bluetooth" ;
+    tri:partOf tri:Connectivity ; tri:ownedBy tri:TeamBT ; tri:hasDriver tri:bt_hci ;
+    tri:signaturePrefix "BT_" ;
+    skos:altLabel "bluetooth" , "ble" , "earbuds" , "a2dp" , "le audio" , "bt_hci" .
+
+tri:Power a tri:Component ; rdfs:label "Power Management" ;
+    tri:partOf tri:Platform_ ; tri:ownedBy tri:TeamPower ; tri:hasDriver tri:pmic_core ;
+    tri:signaturePrefix "PMIC_" , "PWR_" ;
+    skos:altLabel "battery" , "pmic" , "charging" , "charger" , "suspend" , "standby" ,
+                  "pmic_core" .
+
+tri:Thermal a tri:Component ; rdfs:label "Thermal Management" ;
+    tri:partOf tri:Platform_ ; tri:ownedBy tri:TeamThermal ; tri:hasDriver tri:thermal_mgr ;
+    tri:dependsOn tri:Power ;
+    tri:signaturePrefix "THERM_" , "TSENS_" ;
+    skos:altLabel "thermal" , "temperature" , "tsens" , "skin temperature" , "thermal_mgr" .
+
+tri:Boot a tri:Component ; rdfs:label "Bootloader" ;
+    tri:partOf tri:Platform_ ; tri:ownedBy tri:TeamBoot ; tri:hasDriver tri:bootldr ;
+    tri:dependsOn tri:DDR ;
+    tri:signaturePrefix "BOOT_" , "ABL_" ;
+    skos:altLabel "bootloader" , "boot" , "fastboot" , "secure boot" , "ota" , "bootldr" .
+
+tri:DDR a tri:Component ; rdfs:label "Memory Subsystem" ;
+    tri:partOf tri:Platform_ ; tri:ownedBy tri:TeamMemory ; tri:hasDriver tri:ddr_ctl ;
+    tri:signaturePrefix "DDR_" , "MEM_" ;
+    tri:signature "BOOT_DDR_TRAIN" ;
+    skos:altLabel "ddr" , "dram" , "lpddr" , "memory training" , "ecc" , "ddr_ctl" .
+
+tri:USB a tri:Component ; rdfs:label "USB" ;
+    tri:partOf tri:Platform_ ; tri:ownedBy tri:TeamUSB ; tri:hasDriver tri:usb_dwc ;
+    tri:dependsOn tri:Power ;
+    tri:signaturePrefix "USB_" ;
+    skos:altLabel "usb" , "type-c" , "usb-c" , "adb" , "mtp" , "power delivery" , "usb_dwc" .
