@@ -1,0 +1,7 @@
+wlan_drv 4.8 release notes
+
+Fixes
+Fixes KI-5120: SAE handshakes are cached, so roaming between 6 GHz access points succeeds.
+
+New
+Adds WPA3 Enterprise 192-bit mode.

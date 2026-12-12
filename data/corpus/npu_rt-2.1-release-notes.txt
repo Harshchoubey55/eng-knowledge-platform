@@ -1,0 +1,7 @@
+npu_rt 2.1 release notes
+
+Fixes
+Fixes KI-7015: per-channel quantization scales are now preserved for INT8 models.
+
+Changes
+NPU_TIMEOUT default raised from 5 to 8 seconds for models larger than 200 MB.

@@ -1,0 +1,11 @@
+cam_isp 3.3.0 release notes
+
+Fixes
+Fixes CAM_SOF_MISSING after resume on the rear sensor.
+Improves low-light auto exposure convergence.
+
+Known limitations
+4K60 HDR recording can time out with ISP_TIMEOUT (KI-2041). A fix is planned for a later release.
+
+Compatibility
+Requires ddr_ctl 4.0 or later.

@@ -1,0 +1,11 @@
+gfx_kmd 12.2 release notes
+
+Fixes
+Fixes KI-3302: Vulkan pipelines with subgroup operations no longer hang the shader compiler.
+Reduces GPU soft recovery time from 2 seconds to 600 ms.
+
+Changes
+The GPU hang watchdog timeout is now 1.5 seconds (was 2 seconds).
+
+Known limitations
+GFX_PAGE_FAULT during camera preview composition (BUG-1009) is not fixed in this release.

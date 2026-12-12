@@ -1,0 +1,11 @@
+cam_isp 3.4.0 release notes
+
+Fixes
+Fixes KI-2041: the HDR merge stage now keeps its second DDR bandwidth vote, so 4K60 HDR recording no longer times out with ISP_TIMEOUT.
+Fixes a race in CAM_SOF_MISSING recovery after suspend.
+
+Known limitations
+8K30 recording can still log ISP_BUS_OVERFLOW when DDR is held at its lowest frequency. Tracked as BUG-1030.
+
+Compatibility
+Requires ddr_ctl 4.1 or later. Tested on Aurora A7 and Aurora A5.

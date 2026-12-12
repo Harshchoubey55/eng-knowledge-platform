@@ -1,0 +1,10 @@
+gfx_kmd 12.1 release notes
+
+Fixes
+Fixes a GFX_PAGE_FAULT when switching between OpenGL contexts.
+
+Changes
+The GPU hang watchdog timeout remains 2 seconds.
+
+Known limitations
+Large Vulkan pipelines with subgroup operations can hang the shader compiler (KI-3302).
