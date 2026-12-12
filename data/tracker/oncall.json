@@ -1,0 +1,58 @@
+{
+ "team-camera": {
+  "primary": "@camera-oncall-primary",
+  "secondary": "@camera-oncall-secondary"
+ },
+ "team-video": {
+  "primary": "@video-oncall-primary",
+  "secondary": "@video-oncall-secondary"
+ },
+ "team-display": {
+  "primary": "@display-oncall-primary",
+  "secondary": "@display-oncall-secondary"
+ },
+ "team-audio": {
+  "primary": "@audio-oncall-primary",
+  "secondary": "@audio-oncall-secondary"
+ },
+ "team-graphics": {
+  "primary": "@graphics-oncall-primary",
+  "secondary": "@graphics-oncall-secondary"
+ },
+ "team-ml-runtime": {
+  "primary": "@ml-runtime-oncall-primary",
+  "secondary": "@ml-runtime-oncall-secondary"
+ },
+ "team-modem": {
+  "primary": "@modem-oncall-primary",
+  "secondary": "@modem-oncall-secondary"
+ },
+ "team-wlan": {
+  "primary": "@wlan-oncall-primary",
+  "secondary": "@wlan-oncall-secondary"
+ },
+ "team-bt": {
+  "primary": "@bt-oncall-primary",
+  "secondary": "@bt-oncall-secondary"
+ },
+ "team-power": {
+  "primary": "@power-oncall-primary",
+  "secondary": "@power-oncall-secondary"
+ },
+ "team-thermal": {
+  "primary": "@thermal-oncall-primary",
+  "secondary": "@thermal-oncall-secondary"
+ },
+ "team-boot": {
+  "primary": "@boot-oncall-primary",
+  "secondary": "@boot-oncall-secondary"
+ },
+ "team-memory": {
+  "primary": "@memory-oncall-primary",
+  "secondary": "@memory-oncall-secondary"
+ },
+ "team-usb": {
+  "primary": "@usb-oncall-primary",
+  "secondary": "@usb-oncall-secondary"
+ }
+}
