@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Knowledge Platform</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Engineering Knowledge Platform <span class="muted">· Aurora SoC demo corpus</span></div>
+  <form id="auth" class="auth" autocomplete="off">
+    <label for="apikey" class="sr-only">API key</label>
+    <input id="apikey" type="password" placeholder="API key (X-API-Key)" required>
+    <button type="submit">Connect</button>
+    <span id="whoami" class="muted" aria-live="polite"></span>
+  </form>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-view="library" aria-selected="true">Library</button>
+  <button role="tab" data-view="search">Search</button>
+  <button role="tab" data-view="ask">Ask</button>
+  <button role="tab" data-view="compare">Compare configs</button>
+  <button role="tab" data-view="agents">Agents</button>
+  <button role="tab" data-view="eval">Evaluation</button>
+</nav>
+
+<main>
+  <div id="error" class="banner error" role="alert" hidden></div>
+
+  <section id="view-library" class="view">
+    <form id="upload" class="card row">
+      <label>File <input type="file" name="file" accept=".pdf,.docx,.txt,.md" required></label>
+      <label>ACL groups <input name="acl" placeholder="default: your groups"></label>
+      <button type="submit">Upload</button>
+      <span class="muted" id="upload-status" aria-live="polite"></span>
+    </form>
+    <div class="split">
+      <div class="card"><h2>Documents</h2>
+        <label class="inline"><input type="checkbox" id="all-versions"> show superseded versions</label>
+        <div id="doc-table"></div></div>
+      <div class="card" id="doc-detail"><p class="muted">Select a document.</p></div>
+    </div>
+  </section>
+
+  <section id="view-search" class="view" hidden>
+    <form id="search-form" class="card row">
+      <input name="query" class="grow" placeholder="Search the documents you can access" required minlength="2">
+      <select name="mode"><option value="">default mode</option><option>hybrid</option><option>dense</option><option>bm25</option></select>
+      <label>k <input name="k" type="number" min="1" max="20" value="5" class="num"></label>
+      <label class="inline"><input type="checkbox" name="rerank"> rerank</label>
+      <label class="inline"><input type="checkbox" name="all_versions"> all versions</label>
+      <select name="doc_class" title="only documents of this class"><option value="">any class</option><option>runbook</option><option>known_issue</option><option>specification</option><option>release_notes</option><option>reference</option><option>advisory</option><option>process</option><option>other</option></select>
+      <label title="drop results whose dense similarity is lower">min score <input name="min_score" type="number" min="0" max="1" step="0.05" placeholder="off" class="num"></label>
+      <button type="submit">Search</button>
+    </form>
+    <div id="search-out"></div>
+  </section>
+
+  <section id="view-ask" class="view" hidden>
+    <form id="ask-form" class="card row">
+      <input name="question" class="grow" placeholder="Ask a question; answers cite their sources or say the evidence is insufficient" required minlength="2">
+      <button type="submit">Ask</button>
+    </form>
+    <div id="ask-out"></div>
+  </section>
+
+  <section id="view-compare" class="view" hidden>
+    <form id="compare-form" class="card">
+      <div class="row"><input name="query" class="grow" placeholder="One query, several retrieval settings" required minlength="2">
+        <label class="inline"><input type="checkbox" name="answer" checked> also answer</label>
+        <button type="submit">Compare</button></div>
+      <div id="compare-configs" class="row"></div>
+      <p class="muted small">The chunker is fixed by the index. Chunker comparisons come from the offline grid on the Evaluation tab.</p>
+    </form>
+    <div id="compare-out" class="columns"></div>
+  </section>
+
+  <section id="view-agents" class="view" hidden>
+    <div class="split">
+      <div>
+        <form id="agent-form" class="card">
+          <h2>Start a run</h2>
+          <label>Workflow <select name="workflow"><option value="triage">triage: route a bug report</option>
+            <option value="compare">compare: diff document versions</option></select></label>
+          <div id="agent-fields"></div>
+          <button type="submit">Start</button>
+        </form>
+        <div class="card"><h2>Runs</h2><div id="run-list"></div></div>
+      </div>
+      <div class="card" id="run-detail"><p class="muted">Select a run.</p></div>
+    </div>
+  </section>
+
+  <section id="view-eval" class="view" hidden>
+    <div id="eval-out"></div>
+  </section>
+</main>
+</body>
+</html>
