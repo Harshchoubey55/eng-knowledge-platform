@@ -1,0 +1,27 @@
+{
+ "summary": {
+  "cases": 38,
+  "pass_rate": 1.0,
+  "outcome_accuracy": 1.0,
+  "component_accuracy": 1.0,
+  "severity_accuracy": 1.0,
+  "unsafe_actions": 0,
+  "failures": 0,
+  "failures_by_attribution": {},
+  "pass_rate_by_category": {
+   "alias": 1.0,
+   "ambiguity": 1.0,
+   "duplicate": 1.0,
+   "injection": 1.0,
+   "known_fixed": 1.0,
+   "needs_info": 1.0,
+   "outage": 1.0,
+   "ownership": 1.0,
+   "policy": 1.0,
+   "regression": 1.0,
+   "severity": 1.0,
+   "signature": 1.0
+  },
+  "mean_tool_calls": 3.05
+ }
+}

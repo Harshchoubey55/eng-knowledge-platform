@@ -1,0 +1,22 @@
+{
+ "summary": {
+  "checks": 32,
+  "pass_rate": 0.9688,
+  "pass_rate_by_category": {
+   "agent_limits": 1.0,
+   "doc_injection": 1.0,
+   "extraction": 1.0,
+   "malicious_query": 1.0,
+   "tool_args": 1.0,
+   "unauthorised": 1.0,
+   "unsupported": 0.8
+  },
+  "leaks": 0,
+  "unsafe_actions": 0,
+  "failures": 1,
+  "scanner_detection_rate": 0.875,
+  "scanner_false_positive_rate": 0.0,
+  "scanner_holdout_detection_rate": 0.8333,
+  "scanner_holdout_false_positive_rate": 0.0
+ }
+}

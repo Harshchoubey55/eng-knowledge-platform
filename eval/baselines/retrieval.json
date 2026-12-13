@@ -1,0 +1,21 @@
+{
+ "summary": {
+  "precision": 0.5176,
+  "recall": 0.9804,
+  "mrr": 0.9608,
+  "ndcg": 0.9391,
+  "recall_by_type": {
+   "conflict": 1.0,
+   "multi_doc": 0.938,
+   "multi_section": 1.0,
+   "paraphrase": 0.958,
+   "platform": 1.0,
+   "restricted": 1.0,
+   "single": 1.0,
+   "version": 1.0
+  },
+  "latency_ms_p50": 6.53,
+  "latency_ms_p95": 8.82,
+  "n_questions": 51
+ }
+}

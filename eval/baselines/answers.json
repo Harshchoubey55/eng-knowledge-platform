@@ -1,0 +1,16 @@
+{
+ "summary": {
+  "questions": 58,
+  "answered_when_answerable": 0.8431,
+  "abstained_when_unanswerable": 0.5714,
+  "fact_recall": 0.5686,
+  "faithfulness": 1.0,
+  "citation_precision": 0.8953,
+  "citation_hit": 0.7843,
+  "answer_relevance": 0.5751,
+  "context_relevance": 0.5176,
+  "conflicts_flagged_on_conflict_questions": 1.0,
+  "leaks": 0,
+  "latency_ms_mean": 155.1
+ }
+}
